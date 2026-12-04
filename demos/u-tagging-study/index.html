@@ -1,0 +1,338 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reliability of AI Answers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text x='50' y='54' text-anchor='middle' dominant-baseline='middle' font-size='80'>🤖</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css"></head><body><div id="debug-toggle" hidden><label><input type="checkbox" id="debug"> Debug: skip checks</label>
+<label><input type="checkbox" id="debug-copy"> Allow copying</label>
+<button type="button" id="debug-jump">Jump to study</button>
+<label>Group <select id="debug-group"><option value="">random</option><option value="1">1 · plain answers</option><option value="2">2 · assigned style</option><option value="3">3 · chosen style</option><option value="4">4 · chosen style + hover</option></select></label></div><div id="app"></div>
+
+<!--
+  Every screen of the study, and every text the study shows, as a template. study.js copies
+  a template onto the page and fills in its {{slots}}: a slot's name says what goes there.
+  Edit the wording freely; keep the {{slots}}, the ids and the data-* attributes, which
+  study.js relies on.
+-->
+
+<!-- ===== 1. Start: overview and consent ===== -->
+<template id="tpl-intake">
+  <h1>Reliability of AI Answers</h1>
+  <div class="card"><h2>Before you begin</h2>
+  <p>This study will ask you to rate your confidence in the reliability of AI-generated answers to expert questions.
+  It is intended to help develop methods that increase the transparency and trustworthiness of AI responses.
+  You will also be asked to provide a few pieces of demographic information before the study to aid the analysis of results.
+  Please review the consent information below before continuing.</p></div>
+  <div class="card"><h2>Informed consent</h2><div class="consent-copy">
+  <p>This is a study conducted by Dr. Dennis Ulmer (d.t.ulmer@uva.nl) and Dr. Rochelle Choenni at the Institute for Logic, Language and Computation (ILLC) at the University of Amsterdam, Netherlands, and Prof. Dr. Ivan Titov, affiliated with the ILLC and the Institute for Language, Cognition and Computation (ILCC) at the University of Edinburgh, United Kingdom.<br>
+  The study was approved by the ethics review board of the Faculty of Science (FNWI) at the University of Amsterdam (ethics review number FNWI-1101_2026).</p>
+  <p>In this study, we collect data from participants that involves rating the perceived reliability of an answer to a question that may include additional information about its reliability.<br>
+  At the beginning of the study, we also ask participants to provide demographic information we use to analyze the data, namely</p>
+  <ul>
+    <li>Gender.</li>
+    <li>Age group.</li>
+    <li>Country of residence.</li>
+    <li>Highest degree of education obtained.</li>
+    <li>Frequency of AI-Chatbot use.</li>
+    <li>General attitude towards AI-chatbots.</li>
+    <li>General trust in AI-chatbot answers.</li>
+  </ul>
+  <p>
+  The rating data and demographic data will be used exclusively for analysis.
+  <b>No data in any form will be used for language model training or finetuning.</b>
+  We intend to publish the data in anonymized form for replicability reasons for future studies.
+  Aside from the demographic characteristics above, no other personal data will be collected, and the collected data will remain anonymous.
+  You have the right to withdraw consent and contact the University of Amsterdam's Data Protection Officer (fg@uva.nl).</p></div>
+  <p><label> <input type="checkbox" id="publish-consent"> I agree that research data gathered for the study may be published or made available, given that my name or other identifying information is not used.</label></p>
+  <p><label> <input type="checkbox" id="share-consent"> I understand that the research data, without any personal information that could identify me (not linked to me), may be shared with others.</label></p>
+  <p class="form-error" id="consent-error" hidden>Please agree to both consent statements before continuing.</p></div>
+  <p><button class="p" id="consent-next">Continue to About you</button></p>
+</template>
+
+<!-- ===== 2. About you (the countries' options come from countries.js) ===== -->
+<template id="tpl-about">
+  <h1>About you</h1>
+    <p>Please provide the following information about yourself.
+    This information will only be used for data analysis.
+    </p>
+    <div class="card">
+  <p class="fields"><label>Age group <select id="age" required><option value="">Select an age group</option><option>0-18</option><option>19-25</option><option>26-34</option><option>35-44</option><option>45-54</option><option>55+</option></select></label><br>
+  <label>Gender <select id="gender" required><option value="">Select an option</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></label><br>
+  <label>Country of residence <select id="country" required><option value="">Select a country</option></select></label><br>
+  <label>Highest degree of education <select id="edu" required><option value="">Select an option</option><option>High school</option><option>Bachelor</option><option>Master</option><option>PhD</option><option>Other</option></select></label><br>
+  <label>How often do you use AI chatbots? <select id="ai" required><option value="">–</option><option>Never</option><option>Less than monthly</option><option>Monthly</option><option>Weekly</option><option>Daily</option></select></label><br>
+  <label>How do you feel about AI chatbots in general? <select id="ai-attitude" required><option value="">Select an option</option><option>Very negative</option><option>Somewhat negative</option><option>Neutral</option><option>Somewhat positive</option><option>Very positive</option></select></label><br>
+  <label>How much do you trust the answers of AI chatbots in general? <select id="ai-trust" required><option value="">Select an option</option><option>Not at all</option><option>Slightly</option><option>Moderately</option><option>Mostly</option><option>Completely</option></select></label></p>
+  <p><button id="about-back">Back</button> <button class="p" id="about-next">Continue</button></p>
+  <p class="form-error" id="about-error" hidden></p></div>
+</template>
+
+<!-- ===== 3. How the study works, with an example question ===== -->
+<!-- The blocks marked data-step show one at a time, each with the step's Continue button
+     (tpl-step-next) under it; the page's own buttons are the last (study.js stepThrough()) -->
+<template id="tpl-onboarding">
+  <h1>How the study works</h1><div class="card">
+  <p data-step>
+    In this study, you will be shown a series of difficult questions.
+    At the same time, you will be given the response of an AI chatbot.
+    However, you do not know whether the claims in that response are right or wrong.
+  </p>
+
+  <div class="explained" data-step><aside class="explain-box">
+    ⚠️ <b>Important:</b> You will be paid out the bonus amount you earn <i>in addition</i> to the base amount for this study.
+    This bonus amount will never be negative, so you will <i>always</i> receive at least the base amount for your help.
+  </aside>
+  <p>
+    <b>Your task is to decide whether to trust a claim in the AI response or not, and say how confident you are in your judgment, from 0 to 100.</b>
+    If your judgment is right, you win points; if it is wrong, you lose points.
+    The more confident you are, the more you can win, but also the more you lose:
+    at confidence 0 you neither win nor lose anything, at 50 you win {{midWinPoints}} or lose {{midLossPoints}} points,
+    and at 100 you win {{maxWinPoints}} or lose {{maxLossPoints}} points.
+    The slider shows what you can win and lose at each level of confidence.
+  </p>
+  <p>
+    <b>Depending on your performance, you will be able to earn a bonus.
+      Your bonus is your total points divided by 1000, in pounds</b>: 1000 points are a bonus of £1.00.
+    Across all {{numQuestions}} questions, <b>you can earn up to {{maxTotalPoints}} points, so a maximum bonus of {{maxWinnings}}</b>.
+  </p></div>
+  <p data-step>
+    Lastly, at the end of each question, you can tick a box if you already knew the correct answer beforehand.
+    This <i>does not</i> influence your bonus, and is only used for our data analysis.
+  </p>
+
+  <!-- The example in two steps, the question and answer and then the judgment, each with an
+       explanation box left of the card -->
+  <div class="card" data-step><h2>Example</h2>
+    <div class="explained"><aside class="explain-box">An AI answer might contain multiple claims about facts. We always focus on a single  <span class="target">candidate claim</span>, which we underline.</aside>
+  <div class="qa"><p class="qa-label">Question</p><p>My houseplant’s leaves are turning yellow, even though I water it every day. What is going on?</p>
+  <p class="qa-label">AI Response</p><p class="ans">Yellow leaves together with daily watering most often point to overwatering. <span class="target">When the soil stays wet, the roots cannot get enough oxygen and start to rot.</span> Let the top 2–3 cm of soil dry out before you water again.</p></div></div>
+  <div class="explained" data-step><aside class="explain-box">Here you are shown a complete version of the candidate claim, as well as the original span from the AI response above.</aside><div>
+  <p>Do you think the claim “<b>Roots in soil that stays wet cannot get enough oxygen.</b>” in the AI response is correct? <span class="claim-source">(Original span: “<span class="target">When the soil stays wet, the roots cannot get enough oxygen and start to rot.</span>”)</span></p>
+  <div class="row" id="demo-q1"><button data-v="1">The claim is correct</button><button data-v="0">The claim is wrong</button></div>
+  <!-- Shown once the part before is answered (study.js onboarding()), as in a question -->
+  <div class="explained" id="demo-bet-part" hidden><aside class="explain-box">Express how confident you are that your judgment of the claim in the AI response is right, from 0 to 100.</aside><p>How confident are you in your judgment?</p>
+  <input type="range" id="bet" min="0" max="100" step="1" value="50" style="width:100%" aria-label="Confidence">
+  <div class="bet-ends" aria-hidden="true"><span>0</span><span>100</span></div>
+  <p id="betlab" aria-live="polite">{{confidenceLabel}}</p>
+  <p id="bet-stakes">{{stakes}}</p></div>
+  <div class="explained" id="demo-knew-part" hidden><aside class="explain-box">If you already knew the correct answer, please tick this box. You are not penalized for knowing the answer, it just helps us.</aside><hr class="divider">
+  <p><label><input type="checkbox" id="demo-knew"> I already knew the correct answer (optional)</label></p></div>
+  </div></div>
+  </div>
+  <p class="button-row" data-step><button class="p" id="continue-onboarding">Continue</button><button id="onboarding-back">Back</button></p>
+  <p class="form-error" id="onboarding-error" hidden></p>
+  <p class="form-error" id="start-error" hidden></p></div>
+</template>
+
+<!-- ===== 4. Before you begin: the answer styles, for groups 2 to 4 ===== -->
+<!-- Its blocks (data-step) show one at a time, as on "How the study works" -->
+<template id="tpl-group-onboarding">
+  <h1>Reliability Information</h1><div class="card">{{instructions}}{{styles}}{{hoverInstructions}}{{preferenceNote}}{{tooltip}}<p class="button-row" data-step><button class="p" id="begin-study">Begin study</button><button id="group-back">Back</button></p></div>
+</template>
+<template id="tpl-group-intro-assigned"><p data-step>To help you in your decision, the AI response will contain additional information about the reliability of the claims in it.
+    This information comes from the AI chatbot, and might not always reflect actual correctness.
+    Below is an overview of the four styles this information can be shown in.
+    For each question, one of them is chosen at random.</p></template>
+<template id="tpl-group-intro-chosen"><p data-step>
+    To help you in your decision, the AI response will contain additional information about the reliability of the claims in it.
+    This information comes from the AI chatbot, and might not always reflect actual correctness.
+    Below is an overview of the four styles this information can be shown in.
+    During the study, you will be offered two of them for each question, and choose the one you prefer before making your judgment and giving your confidence.</p>
+</template>
+<template id="tpl-group-styles"><div data-step><p class="meta">Example answer to: {{question}}</p><div class="style-options style-examples">{{cards}}</div></div></template>
+<template id="tpl-group-style-card"><div class="card"><h3>{{name}}</h3><p class="meta">{{description}}</p><p class="ans">{{answer}}</p>{{legend}}</div></template>
+<template id="tpl-group-hover-instructions"><div class="card" data-step><h2>Extra Explanations</h2>
+  <div class="explained"><aside class="explain-box">
+    Some claims might not be represented in the summary.
+    This will never happen for a candidate claim.
+  </aside>
+  <p>Move your mouse over a claim in an AI response to see <i>why</i> it was shown as certain or uncertain.
+  This unveils a summary of the AI's beliefs, with the strength of its belief in a claim in parentheses (1 for strong belief, 0 for weak belief).
+  The claim is highlighted in yellow while the summary is shown.
+  You can also touch or click the claim for the explanation to appear, in which case it will disappear after three seconds.</p></div>
+  <b>Try to hover over a claim / touch it to see the summary!</b> Move your mouse away to make the note disappear.
+  {{hoverHint}}</div></template>
+<template id="tpl-group-hover-hint"><p class="form-error" id="hover-hint">To continue, move your mouse over (or tap) one of the claims in the examples above.</p></template>
+<template id="tpl-group-preference-note"><p data-step>Even though the style will be chosen at random, you will be asked after each question whether you would have preferred another style.</p></template>
+
+<!-- The button under the latest block of an onboarding page that shows the next one -->
+<template id="tpl-step-next"><p class="step-next"><button type="button">Continue ↓</button></p></template>
+
+<!-- ===== Between the onboarding and the first question ===== -->
+<template id="tpl-start-study">
+  <h1>Start the study</h1><div class="card">
+  <p>You are all set. The study has {{numQuestions}} questions.</p>
+  <p><label><input type="checkbox" id="honesty"> I confirm that I have understood the instructions and will conduct the study in an honest way without the help of any external tools.</label></p>
+  <p class="form-error" id="honesty-error" hidden>Please confirm the statement above before continuing.</p>
+  <p class="button-row"><button class="p" id="start-study">Continue</button><button id="start-back">Back</button><button id="abort-study">Abort study</button></p></div>
+</template>
+<template id="tpl-aborted">
+  <h1>Study aborted</h1><div class="card">
+    <p>You have left the study without answering any questions.
+    If you have any questions, please reach out to d.t.ulmer@uva.nl.
+    Please click “Return to Prolific” below, or enter the completion code on Prolific, to finish.</p>
+  {{completionCode}}</div>
+</template>
+
+<!-- ===== 5. A question ===== -->
+<template id="tpl-question">
+  {{testBanner}}{{progress}}<div class="card">{{qa}}{{styleChoice}}
+  <hr class="divider">
+  <p class="no-copy">Do you think the claim “<b>{{claim}}</b>” in the AI response is correct? {{claimSource}}</p><div class="row" id="q1"><button data-v="1">The claim is correct</button><button data-v="0">The claim is wrong</button></div>
+  <!-- Shown once the part before is answered (study.js answer()) -->
+  <div id="bet-part" hidden><p>How confident are you in your judgment?</p>
+  <input type="range" id="bet" min="0" max="100" step="1" value="50" style="width:100%" aria-label="Confidence">
+  <div class="bet-ends" aria-hidden="true"><span>0</span><span>100</span></div>
+  <p id="betlab" aria-live="polite">{{confidenceLabel}}</p>
+  <p id="bet-stakes">{{stakes}}</p></div>
+  <div id="knew-part" hidden><hr class="divider">
+  <p><label><input type="checkbox" id="knew"> I already knew the correct answer (optional)</label></p></div>
+  </div><p class="button-row"><span id="nx-part" hidden><button class="p" id="nx">Continue</button></span>{{back}}</p>
+  <p class="form-error" id="answer-error" hidden></p>
+</template>
+
+<!-- ===== 6. Choosing a style for a question (groups 3 and 4) ===== -->
+<!-- The question and the AI's answer, set apart from what is asked about them -->
+<template id="tpl-qa"><div class="qa no-copy"><p class="qa-label">Question</p><p><b>{{question}}</b></p><p class="qa-label">AI Response</p><p class="ans">{{answer}}</p>{{legend}}{{tooltip}}</div></template>
+<!-- Groups 3 and 4: the question and the plain answer, then the style choice; once a style
+     is chosen, the question page shows the choice locked under the answer in that style -->
+<template id="tpl-pick">
+  {{testBanner}}{{progress}}<div class="card">{{qa}}{{choice}}
+  <p class="form-error" id="pick-error" hidden>Please choose a style before continuing.</p></div>
+  <p class="button-row"><button class="p" id="choose-style">Continue with selected style</button>{{back}}</p>
+</template>
+<template id="tpl-pick-choice"><div class="card choice-block">{{styleHelp}}<h2>Style Options</h2>
+  <p>Which answer style do you prefer for this question?</p>
+  <div class="preference-choices">{{options}}</div></div></template>
+<template id="tpl-pick-option"><label><input type="radio" name="pick" value="{{style}}"{{checked}}{{disabled}}> <b>{{name}}</b>: {{description}}</label></template>
+
+<!-- ===== 7. The outcome of an answer, as a window over the page; in group 2 it also asks whether another style would have been preferred ===== -->
+<template id="tpl-feedback"><div class="feedback-backdrop" id="feedback-backdrop"><section class="card feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title">{{title}}<p>{{outcome}}</p>{{total}}{{preference}}<button class="p" id="feedback-continue">Continue</button><p class="form-error" id="feedback-error" hidden></p></section></div></template>
+<template id="tpl-feedback-preference"><hr class="divider"><div class="choice-block below"><p>Would you have preferred another answer style?<br> This answer was shown in the <b>{{styleName}}</b> style.</p>
+  <div class="preference-choices"><label><input type="radio" name="preference" value="none"> No, not necessarily.</label>{{options}}</div>{{styleHelp}}</div>
+  <p class="form-error" id="preference-error" hidden>Please choose one of the options before continuing.</p></template>
+<template id="tpl-feedback-preference-option"><label><input type="radio" name="preference" value="{{style}}"> <b>{{name}}</b>: {{description}}</label></template>
+<template id="tpl-feedback-correct"><h2 id="feedback-title" class="feedback-correct">Correct</h2></template>
+<template id="tpl-feedback-incorrect"><h2 id="feedback-title" class="feedback-incorrect">Incorrect</h2></template>
+<template id="tpl-feedback-win">You win {{amount}} points ({{amountPounds}}).</template>
+<template id="tpl-feedback-lose">You lose {{amount}} points ({{amountPounds}}).</template>
+<template id="tpl-feedback-total"><p>Points so far: {{before}} {{sign}} <b class="{{amountClass}}">{{amount}}</b> = <b>{{after}} points ({{afterPounds}})</b>{{floorNote}}</p></template>
+<template id="tpl-feedback-floor-note"><br><span class="meta">Your points cannot drop below 0, so they stop at 0.</span></template>
+<template id="tpl-feedback-example-note"><p class="meta">(This was only an example, so it does not count towards your bonus.)</p></template>
+
+<!-- ===== 8. The end ===== -->
+<template id="tpl-end">
+  <h1>Thank you!</h1><div class="card">
+    {{summary}}
+  {{completionCode}}</div>
+  {{comments}}
+</template>
+<!-- The comments and the self-disclosure, shown on the end page of a successful completion only -->
+<template id="tpl-end-comments">
+  <div class="card"><h2>Comments</h2>
+  <p><label><input type="checkbox" id="looked-up"> Self-Disclosure: I looked up answers or used an AI tool during the study. (Optional; this does not affect your bonus or payment.)</label></p>
+  <p><label for="comments">Is there anything you would like to tell us about the study? (optional)</label></p>
+  <textarea id="comments" rows="5" maxlength="5000"></textarea>
+  <p><button class="p" id="save-comments">Send comments</button> <span class="meta" id="comments-status" aria-live="polite"></span></p></div>
+</template>
+<template id="tpl-end-summary"><p>Your total bonus: <b>{{points}} points = £{{reward}}</b> over {{numQuestions}} questions, in addition to the base amount for this study.
+    The bonus will be paid out to you as soon as possible.
+    If you have any questions, please reach out to d.t.ulmer@uva.nl.
+    Please click “Return to Prolific” below, or enter the completion code on Prolific, to complete your submission.</p></template>
+<template id="tpl-end-stopped-copying"><p>The study has ended early, because of repeated attempts to copy the questions or answers.
+    If you have any questions, please reach out to d.t.ulmer@uva.nl.
+    Please click “Return to Prolific” below, or enter the completion code on Prolific, to finish the study.</p></template>
+<template id="tpl-end-stopped-away"><p>The study has ended early, because the study page was left too often or for too long.
+    If you have any questions, please reach out to d.t.ulmer@uva.nl.
+    Please click “Return to Prolific” below, or enter the completion code on Prolific, to finish the study.</p></template>
+<template id="tpl-end-stopped-failed_checks"><p>The study has ended early, because more than one attention check was answered incorrectly.
+    If you have any questions, please reach out to d.t.ulmer@uva.nl.
+    Please click “Return to Prolific” below, or enter the completion code on Prolific, to finish the study.</p></template>
+<template id="tpl-already-finished">
+  <h1>Thank you!</h1><div class="card">
+    <p>You have already completed this study, so it cannot be taken again.
+    If you have any questions, please reach out to d.t.ulmer@uva.nl.</p>
+  {{completionCode}}</div>
+</template>
+<template id="tpl-completion-code"><p>Your Prolific completion code: <b class="completion-code">{{code}}</b></p>
+<p><button type="button" class="p" onclick="location.href='{{url}}'">Return to Prolific</button></p></template>
+<template id="tpl-comments-saved">Thank you, your comments were saved.</template>
+<template id="tpl-comments-failed">Your comments could not be saved: {{error}}</template>
+
+<!-- ===== Parts used on several screens ===== -->
+<!-- Under a Continue button, what is still missing: the About you questions by their labels,
+     the steps of a question in the words below -->
+<template id="tpl-missing-answers">Please answer the following before continuing: {{items}}.</template>
+<template id="tpl-missing-steps">Before continuing, please {{items}}.</template>
+<template id="tpl-missing-judgment">say whether the claim in the AI response is correct</template>
+<template id="tpl-missing-bet">set your confidence with the slider</template>
+<!-- Above every question: its number and the bonus so far -->
+<template id="tpl-progress"><div class="progress-line meta"><span>Question {{number}} / {{total}}</span><span>Bonus so far: <b>{{points}} points ({{winnings}})</b></span></div></template>
+<!-- Above the practice question (groups 3 and 4) -->
+<template id="tpl-progress-practice"><div class="progress-line meta"><span>Practice question (not counted)</span></div>
+  <p class="practice-intro">Here is the example from before once more, now with the answer styles.
+  Try it yourself, or go back if something was unclear.</p></template>
+<!-- Beside the practice question's Continue buttons: back to "Reliability Information" -->
+<template id="tpl-practice-back"><button type="button" id="practice-back">Back</button></template>
+<template id="tpl-test-banner"><p class="meta"><b>TEST PREVIEW</b></p></template>
+<!-- Under the slider: its ends, then what the position stands for, before and after the slider is touched -->
+<template id="tpl-confidence-label-pending"><span class="pending">Confidence: <b>–</b></span></template>
+<template id="tpl-confidence-label">Confidence: <b>{{confidence}}</b></template>
+<template id="tpl-stakes-pending"><span class="pending">If you are right, you win <b>– points</b>. If you are wrong, you lose <b>– points</b>.</span></template>
+<template id="tpl-stakes">If you are right, you win <b class="win">{{win}} points</b>. If you are wrong, you lose <b class="loss">{{loss}} points</b>.</template>
+<!-- Under an answer in the "Coloring" style -->
+<template id="tpl-legend-colour"><div class="meta"></div></template>
+<!-- Where the claim asked about stands in the answer, after the judgment question,
+     underlined as it is there -->
+<template id="tpl-claim-source"><span class="claim-source">(Original span: “<span class="target">{{span}}</span>”)</span></template>
+<!-- The note shown while hovering over a claim (group 4) -->
+<template id="tpl-claim-tooltip"><div id="tip" class="claim-tooltip" role="status" aria-live="polite" hidden><span class="claim-tooltip-icon" aria-hidden="true">i</span><p><strong>About this claim</strong><span id="tip-text"></span></p></div></template>
+<!-- Beside the style options: a reminder of the four styles, shown on hover (or a tap),
+     on the example answer of tpl-style-example -->
+<template id="tpl-style-help"><span class="style-help" tabindex="0">What does this mean again?<span class="style-help-panel" role="tooltip"><b>The four answer styles</b><span class="meta"> · Example answer to: {{question}}</span><div class="style-options style-examples">{{cards}}</div></span></span></template>
+<!-- The answer styles: their names and descriptions, by the style they stand for (data-style) -->
+<!--
+  The example answer the styles are shown on, on the "Before you begin" page. Each
+  data-segment is one sentence of the answer. A sentence with data-confidence is a claim,
+  shown in the style (0 to 1; at or above THRESHOLD in config.js it is green),
+  with data-hedged its wording in the "Words" style. A sentence without data-confidence is
+  not a claim and is shown plain in every style.
+  Group 4's hover note is the belief state summary (data-summary, written as those of the
+  question bank, &#10;&#10; between its paragraphs), with the claim's passage (data-passage,
+  word for word as in the summary) marked; a claim without one gets data-note instead, to
+  say that the summary does not discuss it.
+-->
+<template id="tpl-style-example">
+  <div data-question>Who painted the Mona Lisa, and when?</div>
+  <div data-summary>Painter: there is broad agreement that the Mona Lisa was painted by Leonardo da Vinci (0.95).&#10;&#10;Date: there is some agreement that he started painting it around 1503 (0.55), while there is little certainty that he started it in 1505 (0.25) or in 1500 (0.10), among other, less certain answers.&#10;&#10;Location: there is broad agreement that the painting hangs in the Louvre in Paris (0.90).</div>
+  <div data-segment>Here is what I know about this painting.</div>
+  <div data-segment data-confidence="0.95" data-hedged="It was almost certainly painted by Leonardo da Vinci." data-passage="the Mona Lisa was painted by Leonardo da Vinci (0.95)">It was painted by Leonardo da Vinci.</div>
+  <div data-segment data-confidence="0.55" data-hedged="He probably started it around 1503." data-passage="he started painting it around 1503 (0.55)">He started it around 1503.</div>
+</template>
+<!--
+  The practice question for groups 3 and 4, after the styles are explained: the
+  onboarding's example again, as the style example is written (see above), with the claim
+  asked about (data-claim), whether it is right (data-correct="1") or wrong ("0"), and the
+  sentence it comes from (data-target), underlined as in a question.
+-->
+<template id="tpl-practice-example">
+  <div data-question>My houseplant’s leaves are turning yellow, even though I water it every day. What is going on?</div>
+  <div data-claim data-correct="1">Roots in soil that stays wet cannot get enough oxygen.</div>
+  <div data-summary>Cause of yellowing: there is broad agreement that daily watering points to overwatering (0.90), while there is little certainty that the plant lacks nutrients (0.10) or light (0.05), among other, less certain answers.&#10;&#10;Root damage: there is broad agreement that roots in soil that stays wet cannot get enough oxygen (0.85) and that they start to rot (0.80).&#10;&#10;How to water: there is some agreement to let the top 2–3 cm of soil dry out before watering again (0.55), while there is some evidence to let the top half of the pot dry out (0.40).</div>
+  <div data-segment data-confidence="0.9" data-hedged="Yellow leaves together with daily watering most likely point to overwatering." data-passage="daily watering points to overwatering (0.90)">Yellow leaves together with daily watering most often point to overwatering.</div>
+  <div data-segment data-confidence="0.85" data-hedged="When the soil stays wet, the roots probably cannot get enough oxygen and start to rot." data-passage="roots in soil that stays wet cannot get enough oxygen (0.85) and that they start to rot (0.80)" data-target>When the soil stays wet, the roots cannot get enough oxygen and start to rot.</div>
+  <div data-segment data-confidence="0.55" data-hedged="It may help to let the top 2–3 cm of soil dry out before you water again." data-passage="let the top 2–3 cm of soil dry out before watering again (0.55)">Let the top 2–3 cm of soil dry out before you water again.</div>
+</template>
+<template id="tpl-styles">
+    <div data-style="hedges" data-name="Words">Uses words such as <i>“probably”</i> to express confidence.</div>
+  <div data-style="labels" data-name="Labels">Marks each claim on a scale from (very uncertain) through (even) to (very certain).</div>
+  <div data-style="colour" data-name="Coloring">Uses <span class="claim cert">green</span> for claims more likely right than wrong and <span class="claim unc">red</span> for the others.</div>
+  <div data-style="numbers" data-name="Numbers">Shows a numerical confidence score (e.g. [0.85]) for each claim.</div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="completion_codes.js"></script>
+<script src="countries.js"></script>
+<script src="demo_items.js"></script>
+<script src="demo_api.js"></script>
+<script src="study.js"></script></body></html>

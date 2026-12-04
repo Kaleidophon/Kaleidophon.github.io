@@ -1,0 +1,140 @@
+/* Interface: near-black text on a faintly tinted page, white cards, and one muted plum
+   for actions and headings, apart from the green and red the "Coloring" answer style
+   uses for certain and uncertain claims and those of the feedback */
+:root{--ink:#1d2430;--muted:#5b6573;--line:#e1dde8;--line-strong:#bdb5c9;--soft:#f4f0f8;--page:#f8f7fa;--accent:#5a3d73;--accent-hover:#6c4b88;--error:#b42318}
+*{box-sizing:border-box}
+body{font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:720px;margin:0 auto;padding:2.5rem 1.25rem 4rem;color:var(--ink);background:var(--page)}
+h1{font-size:1.65rem;line-height:1.25;font-weight:650;margin:0 0 1rem;color:var(--accent)}
+h2{font-size:1.15rem;line-height:1.35;font-weight:650;margin:0 0 .6rem}
+h3{font-size:1rem;font-weight:650;margin:0 0 .4rem}
+p{margin:.6rem 0}
+.card{border:1px solid var(--line);border-radius:6px;padding:1.25rem 1.4rem;margin:1rem 0;background:#fff}
+.card > :first-child{margin-top:0}.card > :last-child{margin-bottom:0}
+.meta{color:var(--muted);font-size:.85rem}
+.ans{font-size:1.05rem;line-height:1.7}
+.form-error{color:var(--error);font-weight:600;margin:.6rem 0 0}
+textarea{display:block;width:100%;font:inherit;font-size:1rem;padding:.5rem .6rem;border:1px solid var(--line-strong);border-radius:6px;color:var(--ink);background:#fff;resize:vertical}
+/* A question and the AI's answer to it, set apart from what is asked about them */
+.qa{background:#f6f7f9;border:1px solid var(--line);border-radius:6px;padding:1rem 1.15rem}
+.qa > :first-child{margin-top:0}.qa > :last-child{margin-bottom:0}
+.qa-label{font-size:.82rem;font-weight:600;color:var(--muted);margin:.9rem 0 .1rem}
+.qa-label:first-child{margin-top:0}
+.qa-label + p{margin-top:0}
+.divider{border:0;border-top:1px solid var(--line);margin:1.4rem 0}
+/* The wager's ends under the slider */
+.bet-ends{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-top:.1rem}
+.win{color:#176b37}.loss{color:#a12622}
+/* The question count on the left, the running winnings on the right */
+.progress-line{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:.6rem 0}
+.pending{color:#9aa2ad}
+/* Debug: a switch in the corner, apart from the study's own controls */
+#debug-toggle{position:fixed;top:.75rem;right:.75rem;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;background:#fff;border:1px dashed var(--line-strong);border-radius:6px;padding:.35rem .6rem;font-size:.8rem;color:var(--muted)}
+#debug-toggle select{font-size:.8rem;padding:.1rem .3rem;margin:0 0 0 .3rem}
+#debug-toggle button{font-size:.8rem;min-height:0;padding:.15rem .5rem}
+#debug-toggle[hidden]{display:none}
+/* The question, the AI's answer and the judgment line cannot be highlighted, by mouse or
+   Ctrl/Cmd+A; study.js blocks copying them too. The debug switch "Allow copying" lifts both */
+body:not(.allow-copy) .no-copy{-webkit-user-select:none;user-select:none}
+/* Questions with their menus in one column on the right, of one width */
+.fields label{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.5rem 0}
+.fields br{display:none}
+/* A fixed width, as a menu otherwise grows to its longest option, such as a country */
+.fields select{flex:none;width:16rem;min-width:0;max-width:55%}
+@media(max-width:600px){.fields label{flex-direction:column;align-items:stretch;gap:.25rem}.fields select{width:100%;max-width:none}}
+button{font:inherit;font-size:1rem;min-height:2.6rem;padding:.5rem 1.1rem;border:1px solid var(--line-strong);background:#fff;color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover:not(:disabled){background:var(--soft);border-color:var(--accent)}
+button.on,button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+button.on:hover:not(:disabled),button.p:hover:not(:disabled){background:var(--accent-hover)}
+button:disabled{opacity:.4;cursor:default}
+/* The step's Continue button on an onboarding page, which shows the next block: smaller,
+   outlined in a dashed plum and centred, apart from the page's own filled buttons */
+.step-next{text-align:center;margin:1rem 0}
+.step-next button{min-height:2.1rem;padding:.3rem 1rem;font-size:.92rem;border:1px dashed var(--accent);color:var(--accent);background:transparent;border-radius:999px}
+.step-next button:hover{background:var(--soft)}
+/* A main button that cannot be pressed yet, grey rather than a faded plum */
+button.p:disabled{opacity:1;background:#c4c8cf;border-color:#c4c8cf;color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 1rem}
+/* A claim of an answer, as a span tinted pale blue, which stands out on the grey answer
+   panel and white cards alike; in the "Coloring" style green when certain and red when
+   uncertain, as in the u-tagging demo */
+.claim{padding:0 .15em;border-radius:.2em;background:#dde8f8;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.claim.cert{color:#047857;background:rgb(16 185 129 / .16)}
+.claim.unc{color:#b91c1c;background:rgb(239 68 68 / .14)}.cl{border-bottom:1px dotted #667;cursor:help}
+.style-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.style-options .card{margin:0}
+@media(max-width:600px){.style-options{grid-template-columns:1fr}body{padding-top:1.5rem}}
+.claim-tooltip{display:flex;gap:.6rem;align-items:flex-start;margin-top:.9rem;padding:.75rem .9rem;background:var(--soft);border:1px solid var(--line);border-radius:6px;font-size:.95rem;line-height:1.5}
+.claim-tooltip[hidden]{display:none}
+/* The note on a claim floats beside the pointer, over the page, and lets the pointer
+   through, so that it never takes the hover away from the claim */
+#tip{position:fixed;z-index:25;margin:0;width:max-content;max-width:min(24rem,calc(100vw - 1rem));background:#fff;box-shadow:0 4px 16px #1d243024;pointer-events:none}
+.claim-tooltip-icon{flex:0 0 auto;color:var(--muted);font-weight:700}
+.claim-tooltip p{margin:0}.claim-tooltip strong{display:block;margin-bottom:.15rem}
+.cl.active{background:var(--soft);border-bottom:2px solid var(--accent)}
+label{cursor:pointer}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--accent);width:1.05rem;height:1.05rem;vertical-align:-.15rem;margin-right:.35rem}
+input:not([type]),input[type="text"],input[type="number"],select{font:inherit;font-size:1rem;padding:.45rem .6rem;margin:.2rem 0;border:1px solid var(--line-strong);border-radius:6px;background:#fff;color:var(--ink)}
+.feedback-correct{color:#176b37}.feedback-incorrect{color:#a12622}
+.example-slider{width:100%}
+#bet{appearance:none;-webkit-appearance:none;width:100%;height:1.5rem;padding:0;background:linear-gradient(var(--line),var(--line)) center / 100% .4rem no-repeat;cursor:pointer}
+#bet::-webkit-slider-runnable-track{height:.4rem;background:transparent}
+#bet::-moz-range-track{height:.4rem;background:transparent}
+#bet.touched{background:linear-gradient(to right,var(--accent) 0 var(--progress),var(--line) var(--progress) 100%) center / 100% .4rem no-repeat}
+#bet::-webkit-slider-thumb{-webkit-appearance:none;width:1.15rem;height:1.15rem;margin-top:-.375rem;border:2px solid var(--muted);border-radius:50%;background:#fff}
+#bet::-moz-range-thumb{width:.9rem;height:.9rem;border:2px solid var(--muted);border-radius:50%;background:#fff}
+#bet.touched::-webkit-slider-thumb{border-color:var(--accent);background:var(--accent)}
+#bet.touched::-moz-range-thumb{border-color:var(--accent);background:var(--accent)}
+#bet:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.style-examples .card{min-height:12rem}
+.feedback-backdrop{position:fixed;inset:0;background:#1d243080;display:grid;place-items:center;padding:1rem;z-index:10}
+.feedback-dialog{width:min(100%,34rem);max-height:calc(100vh - 2rem);overflow:auto}
+/* The styles a participant could have preferred, one per line in the outcome window */
+.preference-choices label{display:block;margin:.4rem 0;line-height:1.45}
+/* "What does this mean again?" at the top right of style options; its panel of the four
+   styles opens centred over the page, so that no scrolling window cuts it off, and stays
+   a moment after the pointer leaves, so that it can be reached */
+.choice-block{position:relative}
+/* The style choice under the answer, inside the question's card */
+.qa + .card.choice-block{margin:1rem 0 0}
+.style-help{position:absolute;top:0;right:0;font-size:.82rem;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:help}
+.card.choice-block > .style-help{top:.75rem;right:1rem}
+.card.choice-block > h2{padding-right:12rem}
+.style-help-panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:min(48rem,calc(100vw - 2rem));max-height:calc(100vh - 2rem);overflow:auto;padding:1rem 1.1rem;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 18px #1d243026;color:var(--ink);font-size:1rem;line-height:1.6;cursor:default;visibility:hidden;opacity:0;transition:opacity .12s,visibility 0s .25s}
+.style-help:hover .style-help-panel,.style-help:focus-within .style-help-panel{visibility:visible;opacity:1;transition:opacity .12s}
+.style-help-panel .style-options{margin-top:.75rem}
+/* Under the options instead, in the outcome window */
+.choice-block.below > .style-help{position:static;display:table;margin:.3rem 0 1.4rem auto}
+@media(max-width:600px){.card.choice-block > h2{padding-right:0;padding-top:1.4rem}}
+/* A choice already made, kept on screen above its question */
+.preference-choices label:has(input:disabled){cursor:default}
+.preference-choices label:has(input:disabled:not(:checked)){color:var(--muted)}
+/* Group 4's note as the belief state summary: wider, scrolled to the claim's passage,
+   which is marked while the rest is greyed out */
+#tip.summary-tip{max-width:min(36rem,calc(100vw - 1rem))}
+#tip.summary-tip #tip-text{display:block;max-height:45vh;overflow:hidden;white-space:pre-wrap;font-size:.9rem}
+.dim{color:#9aa0a8}
+mark.passage{background:#fde68a;color:inherit;border-radius:.2em;padding:0 .1em}
+.no-passage{display:block;color:var(--muted);margin-bottom:.35rem;white-space:normal}
+/* The claim asked about: underlined in violet in the answer, with what its style adds,
+   and in the judgment question. A text underline, which no uncertainty style uses; it
+   sits closer to the text than group 4's dotted border and is brighter than its plum
+   hover border */
+.target{text-decoration:underline 3px #8b5cf6;text-underline-offset:.2em;text-decoration-skip-ink:none}
+.claim-source{color:var(--muted)}
+.claim-source .target{color:var(--ink)}
+/* The explanation boxes on "How the study works" sit in the page margin left of the white
+   card, level with the part they explain (the card's 1.4rem padding plus a 1rem gap away);
+   below 1250px the margin is too narrow for them and they stack above that part instead */
+.explained{position:relative;margin-top:1rem}
+.explain-box{position:absolute;top:0;right:calc(100% + 2.4rem);width:13rem;border:1px dashed #cdbcdd;border-radius:6px;padding:.75rem .9rem;font-size:.88rem;color:#4a3d58;background:#f2ecf7}
+/* Inside the example card, nested in the page's card, the boxes reach out by that card's
+   padding and border as well, to line up with the ones outside it */
+.card .card .explain-box{right:calc(100% + 3.8rem + 1px)}
+@media(max-width:1250px){.explain-box{position:static;width:auto;margin-bottom:.6rem}}
+.practice-intro{margin:.25rem 0 1rem}
+.katex{font-size:1.05em}
+.katex-display{margin:.5rem 0;overflow-x:auto;overflow-y:hidden}
+/* Continue and, on the onboarding pages, Back to its right, a clear gap apart */
+.button-row{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
+.button-row[hidden],.button-row > [hidden]{display:none}
