@@ -4,13 +4,14 @@
     var canvas = document.getElementById('bg-canvas');
     if (!canvas) return;
 
-    // Background gradient, top of the page to the bottom. 2 to 8 colours.
+    // Background gradient, top left of the page to the bottom right. 2 to 8 colours.
     var MAX_STOPS = 8;
-    var palette = ['#5d99d5', '#d97db8'];
+    // a stop listed twice gets twice the room: here the sea-glass green leads
+    var palette = ['#f6f0d0', '#d8e8c4', '#b4d9c2', '#b4d9c2', '#8fbfc4', '#6d97b8'];
     // Dots: null takes a darkened shade of the gradient under each dot, a hex code fixes one colour.
-    var dotColor = null;
+    var dotColor = '#ffffff';
     // Colour the dots flare up in while a ripple (raindrop, click, drag) passes through them.
-    var glowColor = '#fff7e0';
+    var glowColor = '#3a7590';
 
     var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
     if (!gl) {
@@ -21,6 +22,16 @@
         if (ftr) ftr.style.backgroundColor = fallback;
         return;
     }
+
+    // steepness of the colour blends: around 14 gives crisp patches, lower is smoother
+    var SOFTNESS = 6.0;
+    // colour mixing: true blends in OKLab (vivid, even blends), false in plain sRGB
+    var OKLAB = true;
+    // background-only effects, 0 turns each off: drifting cloud shadows, fine paper grain,
+    // and a warm morning light from the top left
+    var CLOUDS = 1.0;
+    var GRAIN = 1.0;
+    var LIGHT = 1.0;
 
     var PAD = 6;   // extra grid cells beyond each viewport edge, hides the mesh border (set in resize)
 
@@ -46,16 +57,34 @@
         '  return v;',
         '}',
 
-        // piecewise-linear gradient through the uStops colours
+        // piecewise-linear gradient through the palette colours. With uOk set, the colours
+        // are mixed in OKLab (uLab holds them converted), a perceptual colour space: the
+        // blends between two hues stay as vivid as the hues themselves instead of going
+        // chalky, as they do when sRGB values are mixed directly (uStops).
         'uniform vec3  uStops[8];',
+        'uniform vec3  uLab[8];',
         'uniform float uStopCount;',
+        'uniform float uOk;',
+        'vec3 oklabToSrgb(vec3 c){',
+        '  vec3 lms=vec3(c.x+0.3963377774*c.y+0.2158037573*c.z,',
+        '                c.x-0.1055613458*c.y-0.0638541728*c.z,',
+        '                c.x-0.0894841775*c.y-1.2914855480*c.z);',
+        '  lms=lms*lms*lms;',
+        '  vec3 lin=vec3( 4.0767416621*lms.x-3.3077115913*lms.y+0.2309699292*lms.z,',
+        '               -1.2684380046*lms.x+2.6097574011*lms.y-0.3413193965*lms.z,',
+        '               -0.0041960863*lms.x-0.7034186147*lms.y+1.7076147010*lms.z);',
+        '  lin=clamp(lin,0.0,1.0);',
+        '  vec3 lo=lin*12.92,hi=1.055*pow(lin,vec3(1.0/2.4))-0.055;',
+        '  return mix(lo,hi,step(vec3(0.0031308),lin));',
+        '}',
         'vec3 palette(float t){',
         '  float s=clamp(t,0.0,1.0)*(uStopCount-1.0);',
-        '  vec3 c=uStops[0];',
+        '  vec3 c=uStops[0],k=uLab[0];',
         '  for(int i=0;i<7;i++){',
-        '    if(float(i)<uStopCount-1.0)c=mix(c,uStops[i+1],clamp(s-float(i),0.0,1.0));',
+        '    float w=clamp(s-float(i),0.0,1.0);',
+        '    if(float(i)<uStopCount-1.0){c=mix(c,uStops[i+1],w);k=mix(k,uLab[i+1],w);}',
         '  }',
-        '  return c;',
+        '  return uOk>0.5?oklabToSrgb(k):c;',
         '}',
 
         // Shared flow field. The background colours are a noise pattern looked up through
@@ -69,25 +98,63 @@
         '}'
     ].join('\n');
 
-    // Background: soft, slowly drifting wash of the site palette
+    // Background: the colours are painted onto the dot grid itself. Each pixel works out
+    // which resting grid position the flow has carried to it (the inverse of the dots'
+    // displacement, found by a few fixed-point steps) and is coloured by that position.
+    // So the colour patches stretch, bunch up and travel exactly like the dots do.
     var BG_VS = 'attribute vec2 aPos;void main(){gl_Position=vec4(aPos,0.0,1.0);}';
 
     var BG_FS = [
         NOISE,
         'uniform vec2  uRes;',
+        'uniform vec2  uCss;',
+        'uniform float uWarp;',
+        'uniform float uSoft;',
+        'uniform float uClouds;',
+        'uniform float uGrain;',
+        'uniform float uLight;',
 
         'void main(){',
         '  vec2 uv=gl_FragCoord.xy/uRes;',
-        '  vec2 p=uv*uScale;',
-        '  vec2 q=flow(p);',
-        '  float f=fbm(p*0.7+2.4*q+drift1().yx);',
+        // this pixel in css px, y pointing down like the mesh
+        '  vec2 px=vec2(uv.x,1.0-uv.y)*uCss;',
+        // solve px = rest + uWarp*(-q.x, q.y) for rest, q being the flow at rest;
+        // damped so it settles where the flow is steep
+        '  vec2 rest=px,q=vec2(0.0);',
+        '  for(int i=0;i<6;i++){',
+        '    q=flow(vec2(rest.x/uCss.x,1.0-rest.y/uCss.y)*uScale);',
+        '    rest=mix(rest,px-uWarp*vec2(-q.x,q.y),0.7);',
+        '  }',
+        // colour as a function of the grid position: mostly a diagonal sweep through the
+        // palette, from the top left to the bottom right, like light falling across the
+        // grid, gently bent by drifting patches (0.5 sets their size, lower is bigger; 0.6 is
+        // the sweep's share, lower lets the patches take over)
+        '  vec2 g=vec2(rest.x/uCss.x,1.0-rest.y/uCss.y);',
+        '  vec2 p=g*uScale;',
+        '  float f=fbm(p*0.5+2.4*q+drift1().yx);',
         '  float val=clamp(0.5+1.40*f,0.0,1.0);',
-        '  val=mix(val,1.0-uv.y,0.35);',
-        // the raw values bunch up around the middle; this S-curve spreads them out evenly
-        // so every colour of the palette covers a similar share of the screen
-        '  float e=exp(-14.0*(val-0.46));',
-        '  val=0.5+0.5*(1.0-e)/(1.0+e);',
-        '  gl_FragColor=vec4(palette(val),1.0);',
+        '  val=mix(val,(1.0-g.y+0.4*g.x)/1.4,0.6);',
+        // the raw values bunch up around the middle; this S-curve spreads them out so the
+        // whole palette shows. uSoft sets how steep it is: high values give every colour a
+        // similar share of the screen but squeeze the blends into thin seams, low values
+        // leave long, smooth transitions. The curve is rescaled to still reach both ends.
+        '  float e=exp(-uSoft*(val-0.46)),e0=exp(uSoft*0.46),e1=exp(-uSoft*0.54);',
+        '  float s=(1.0-e)/(1.0+e),s0=(1.0-e0)/(1.0+e0),s1=(1.0-e1)/(1.0+e1);',
+        '  val=(s-s0)/(s1-s0);',
+        '  vec3 col=palette(val);',
+        // The effects below only touch the background, never the dots (the bigger easter-egg
+        // dot has to stay recognisable). They live in screen space, not on the grid.
+        // cloud shadows: large, faint, cool shadows that drift across in one wind direction
+        '  vec2 cp=vec2(px.x,-px.y)/min(uCss.x,uCss.y)*1.1+uTime*vec2(0.020,-0.008);',
+        '  float cloud=smoothstep(0.02,0.32,fbm(cp)+0.12*fbm(cp*2.7+7.3));',
+        '  col=mix(col,col*vec3(0.84,0.89,0.95),uClouds*cloud);',
+        // morning light: a soft, warm glow falling in from the top left corner
+        '  float sun=1.0-smoothstep(0.0,1.25,length(vec2(uv.x,1.0-uv.y)*vec2(uCss.x/uCss.y,1.0)*0.9));',
+        '  col=mix(col,vec3(1.0,0.97,0.88),uLight*0.45*sun*sun);',
+        // paper grain: fine static noise per device pixel; it also hides 8-bit banding
+        '  float grain=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5;',
+        '  col+=uGrain*0.045*grain;',
+        '  gl_FragColor=vec4(clamp(col,0.0,1.0),1.0);',
         '}'
     ].join('\n');
 
@@ -188,6 +255,16 @@
     var bgTime  = gl.getUniformLocation(bgProg, 'uTime');
     var bgScale = gl.getUniformLocation(bgProg, 'uScale');
     var bgRes   = gl.getUniformLocation(bgProg, 'uRes');
+    var bgCss   = gl.getUniformLocation(bgProg, 'uCss');
+    var bgWarp  = gl.getUniformLocation(bgProg, 'uWarp');
+    var bgSoft  = gl.getUniformLocation(bgProg, 'uSoft');
+    var bgClouds = gl.getUniformLocation(bgProg, 'uClouds');
+    var bgGrain  = gl.getUniformLocation(bgProg, 'uGrain');
+    var bgLight  = gl.getUniformLocation(bgProg, 'uLight');
+    var bgLab   = gl.getUniformLocation(bgProg, 'uLab');
+    var bgOk    = gl.getUniformLocation(bgProg, 'uOk');
+    var mLab   = gl.getUniformLocation(meshProg, 'uLab');
+    var mOk    = gl.getUniformLocation(meshProg, 'uOk');
     var bgStops = gl.getUniformLocation(bgProg, 'uStops');
     var bgCount = gl.getUniformLocation(bgProg, 'uStopCount');
 
@@ -218,7 +295,17 @@
         return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
     }
 
-    var stopData = new Float32Array(MAX_STOPS * 3), stopCount = 0, dotShade = [0.55, 0.0];
+    function toOklab(c) {
+        var lin = c.map(function (v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        var l = Math.cbrt(0.4122214708 * lin[0] + 0.5363325363 * lin[1] + 0.0514459929 * lin[2]);
+        var m = Math.cbrt(0.2119034982 * lin[0] + 0.6806995451 * lin[1] + 0.1073969566 * lin[2]);
+        var s = Math.cbrt(0.0883024619 * lin[0] + 0.2817188376 * lin[1] + 0.6299787005 * lin[2]);
+        return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+                1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+                0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
+    }
+
+    var stopData = new Float32Array(MAX_STOPS * 3), labData = new Float32Array(MAX_STOPS * 3), stopCount = 0, dotShade = [0.55, 0.0];
     function setPalette(hexes) {
         var ok = [];
         for (var i = 0; i < hexes.length && ok.length < MAX_STOPS; i++) {
@@ -232,6 +319,7 @@
         for (var k = 0; k < MAX_STOPS; k++) {
             var c = rgb(ok[Math.min(k, stopCount - 1)]);
             stopData.set(c, k * 3);
+            labData.set(toOklab(c), k * 3);
             if (k < stopCount) light += (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / stopCount;
         }
         // automatic dots are a darker shade of the gradient, or a lighter one if the gradient is dark
@@ -578,6 +666,8 @@
         gl.uniform1f(mScale, scale);
         gl.uniform1f(mWarp, warp);
         gl.uniform3fv(mStops, stopData);
+        gl.uniform3fv(mLab, labData);
+        gl.uniform1f(mOk, OKLAB ? 1.0 : 0.0);
         gl.uniform1f(mCount, stopCount);
         gl.uniform3f(mDot, dotRgb[0], dotRgb[1], dotRgb[2]);
         gl.uniform1f(mDotFixed, dotColor ? 1.0 : 0.0);
@@ -600,6 +690,14 @@
         gl.uniform3fv(bgStops, stopData);
         gl.uniform1f(bgCount, stopCount);
         gl.uniform2f(bgRes,   canvas.width, canvas.height);
+        gl.uniform2f(bgCss,   cssW, cssH);
+        gl.uniform1f(bgWarp,  warp);
+        gl.uniform1f(bgSoft,  SOFTNESS);
+        gl.uniform1f(bgClouds, CLOUDS);
+        gl.uniform1f(bgGrain,  GRAIN);
+        gl.uniform1f(bgLight,  LIGHT);
+        gl.uniform3fv(bgLab,  labData);
+        gl.uniform1f(bgOk,    OKLAB ? 1.0 : 0.0);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
 
         gl.enable(gl.BLEND);
