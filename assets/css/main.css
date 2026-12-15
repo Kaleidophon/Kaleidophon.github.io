@@ -3710,9 +3710,12 @@ input, select, textarea {
 		line-height: 1.9;
 	}
 
+	/* venue tags: a light, almost opaque fill with a hairline edge, so they stand out from
+	   the frosted card instead of melting into its green tint */
 	.venue {
-		background: var(--tint);
-		color: var(--text-strong);
+		background: rgba(255, 255, 255, 0.8);
+		box-shadow: inset 0 0 0 1px rgba(29, 58, 64, 0.12);
+		color: var(--ink);
 		overflow: hidden;
 		padding: 0 0.55em;
 		text-align: center;
@@ -3889,4 +3892,203 @@ input, select, textarea {
 			backdrop-filter: blur(14px) saturate(1.1);
 			background: rgba(253, 253, 250, 0.3);   /* on top of the card's own frost */
 		}
+	}
+
+
+	/* Explore by topic: chips in the same small boxes as the publication tags */
+	.topic-explorer[hidden],
+	#publications [hidden] {
+		display: none !important;
+	}
+
+	.topic-intro {
+		color: var(--text-muted);
+		font-size: 0.9em;
+		margin-bottom: 0.8em;
+	}
+
+	.topic-graph {
+		position: relative;
+	}
+
+	.topic-graph svg {
+		display: block;
+		height: auto;
+		overflow: hidden;
+		touch-action: pan-y;    /* one finger still scrolls the page; two fingers zoom */
+		user-select: none;
+		width: 100%;
+	}
+
+		.topic-graph svg.is-zoomed {
+			cursor: grab;
+			touch-action: none;
+		}
+
+		.topic-graph svg.is-zoomed:active { cursor: grabbing; }
+
+	/* labels, dots and lines keep their size on screen as the graph zooms */
+	.tg-topic { font-size: calc(12.5px / var(--zoom, 1)); }
+	/* the count keeps the label's size, so both share one baseline; it is set apart by colour */
+	.tg-label-bg { stroke-width: calc(1px / var(--zoom, 1)); }
+	.tg-links line { stroke-width: calc(1px / var(--zoom, 1)); }
+	.tg-paper { r: calc(4.5px / var(--zoom, 1)); stroke-width: calc(1.5px / var(--zoom, 1)); }
+	.tg-paper.is-hover { r: calc(6px / var(--zoom, 1)); }
+
+	.tg-title {
+		fill: var(--text-strong);
+		font-size: calc(10.5px / var(--zoom, 1));
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.2s ease;
+	}
+
+		.show-titles .tg-title { opacity: 1; }
+		.show-titles .tg-title.is-crowded { opacity: 0; }
+
+	.tg-zoom {
+		bottom: 0.4em;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25em;
+		position: absolute;
+		right: 0;
+	}
+
+		.tg-zoom button {
+			background: rgba(255, 255, 255, 0.85);
+			border: 0;
+			border-radius: 4px;
+			box-shadow: inset 0 0 0 1px rgba(29, 58, 64, 0.12);
+			color: var(--text-strong);
+			cursor: pointer;
+			font: inherit;
+			font-size: 0.85em;
+			height: 1.9em;
+			letter-spacing: 0;
+			line-height: 1;
+			padding: 0;
+			text-transform: none;
+			width: 1.9em;
+		}
+
+		.tg-zoom button:hover { background: #ffffff; color: var(--accent); }
+
+	.tg-bubble {
+		cursor: pointer;
+		fill-opacity: 0.32;
+		mix-blend-mode: multiply;
+		transition: fill-opacity 0.2s ease;
+	}
+
+		.tg-bubble.is-hover { fill-opacity: 0.5; }
+		.tg-bubble.is-on { fill-opacity: 0.62; }
+		.is-filtered .tg-bubble:not(.is-on) { fill-opacity: 0.14; }
+
+	.tg-links line {
+		opacity: 0.16;
+		stroke: var(--accent-dark);
+		transition: opacity 0.15s ease;
+	}
+
+		.tg-links line.is-shown { opacity: 0.7; }
+
+	.tg-hub {
+		cursor: pointer;
+		fill: #ffffff;
+		stroke: var(--accent-dark);
+		stroke-width: calc(1.5px / var(--zoom, 1));
+		transition: fill 0.15s ease;
+	}
+
+		.tg-hub.is-hover { fill: var(--accent-light); }
+		.tg-hub.is-on { fill: var(--accent); stroke: var(--accent-dark); }
+
+	.tg-paper {
+		cursor: pointer;
+		fill: var(--ink);
+		stroke: rgba(255, 255, 255, 0.9);
+		transition: fill 0.15s ease, opacity 0.2s ease;
+	}
+
+		.tg-paper.is-hover { fill: var(--accent); }
+		.is-filtered .tg-paper:not(.is-on) { opacity: 0.25; }
+
+	.tg-topic {
+		cursor: pointer;
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+
+		/* a label shows only while its topic (or one of its papers) is pointed at, and
+		   while its topic filters the list */
+		.tg-topic {
+			opacity: 0;
+			pointer-events: none;
+			transform: scale(0.9);
+			transition: opacity 0.18s ease, transform 0.18s ease;
+		}
+
+		.tg-topic.is-pop,
+		.tg-topic:focus-visible,
+		.tg-topic[aria-pressed="true"] {
+			opacity: 1;
+			pointer-events: auto;
+			transform: scale(1);
+		}
+
+		/* the count sits on the label's centre line too: tspans do not take it from the text */
+		.tg-topic text,
+		.tg-topic tspan { dominant-baseline: central; }
+		.tg-topic.is-pop .tg-label-bg {
+			fill: #ffffff;
+			filter: drop-shadow(0 1px 2px rgba(29, 58, 64, 0.18));
+			stroke: rgba(29, 58, 64, 0.2);
+		}
+
+		.tg-topic text { fill: var(--ink); }
+		.tg-topic .tg-count { fill: var(--text-muted); }
+
+		.tg-label-bg {
+			fill: rgba(255, 255, 255, 0.82);
+			stroke: rgba(29, 58, 64, 0.12);
+		}
+
+		.tg-topic[aria-pressed="true"] .tg-label-bg { fill: var(--accent); stroke: none; }
+		.tg-topic[aria-pressed="true"] text,
+		.tg-topic[aria-pressed="true"] .tg-count { fill: #ffffff; }
+
+		.tg-topic:focus-visible,
+		.tg-paper:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+	/* the entry a dot points to lights up briefly */
+	li.pub.is-flash {
+		animation: pub-flash 1.6s ease;
+	}
+
+	@keyframes pub-flash {
+		0%, 30% { background: rgba(58, 117, 144, 0.12); }
+		100% { background: transparent; }
+	}
+
+	.topic-status {
+		color: var(--text-muted);
+		font-size: 0.85em;
+		margin: 0.7em 0 0;
+		min-height: 1.6em;
+	}
+
+	button.topic-reset {
+		background: none;
+		border: 0;
+		box-shadow: none;
+		color: var(--accent);
+		cursor: pointer;
+		font: inherit;
+		height: auto;
+		letter-spacing: 0;
+		line-height: inherit;
+		padding: 0;
+		text-decoration: underline;
+		text-transform: none;
 	}
