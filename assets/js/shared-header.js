@@ -6,8 +6,9 @@
         '<img src="images/avatar.jpg" alt=""/>' +
         '<img class="coin-back" src="easteregg.jpg" alt="" aria-hidden="true"/>' +
         '</span></a>' +
-        '<p style="color:var(--sidebar-text, #ffffff)">Dennis Ulmer (they / them)<br>' +
+        '<p style="color:var(--sidebar-text, #ffffff)">Dennis Ulmer<br>' +
         'Working with <span class="party-emoji">&#x1F916;</span><span class="party-emoji">&#x1F4AD;</span><br>' +
+        '<span class="pronouns">they/them</span>'
         '</p>';
 
     // Easter egg: a double click / double tap on the avatar flips it like a coin,

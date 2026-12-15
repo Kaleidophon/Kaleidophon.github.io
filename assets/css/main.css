@@ -1,5 +1,5 @@
 @import url("fontawesome-all.min.css");
-@import url("https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400italic");
+@import url("https://fonts.googleapis.com/css?family=Source+Sans+Pro:400,400italic,600");
 
 /*
 	Strata by HTML5 UP
@@ -100,7 +100,7 @@ input, select, textarea {
 	body, input, select, textarea {
 		color: var(--text);
 		font-family: "Source Sans Pro", Helvetica, sans-serif;
-		font-size: 16pt;
+		font-size: 13pt;
 		font-weight: 400;
 		line-height: 1.75em;
 	}
@@ -117,6 +117,9 @@ input, select, textarea {
 		--text: #7e8d90;          /* body text */
 		--text-muted: #9aa8aa;    /* navigation, dates, card descriptions */
 		--text-faint: #a7b3b5;    /* placeholders, minor captions */
+		--paper: #fdfdfa;         /* the content card: a barely warm off-white */
+		--tint: #f2f6f1;          /* cards, code blocks, form fields: the palette's sage, very faint */
+		--rule: #e6ece7;          /* hairlines and dividers */
 	}
 
 	a {
@@ -145,7 +148,7 @@ input, select, textarea {
 	}
 
 	p {
-		margin: 0 0 2em 0;
+		margin: 0 0 1em 0;
 	}
 
 	h1, h2, h3, h4, h5, h6 {
@@ -204,7 +207,7 @@ input, select, textarea {
 
 	hr {
 		border: 0;
-		border-bottom: solid 2px #efefef;
+		border-bottom: solid 2px var(--rule);
 		margin: 2em 0;
 	}
 
@@ -213,16 +216,16 @@ input, select, textarea {
 		}
 
 	blockquote {
-		border-left: solid 6px #efefef;
+		border-left: solid 6px var(--rule);
 		font-style: italic;
 		margin: 0 0 2em 0;
 		padding: 0.5em 0 0.5em 1.5em;
 	}
 
 	code {
-		background: #f2f6f3;
+		background: var(--tint);
 		border-radius: 0.35em;
-		border: solid 2px #efefef;
+		border: solid 2px var(--rule);
 		font-family: "Courier New", monospace;
 		font-size: 0.9em;
 		margin: 0 0.25em;
@@ -1831,7 +1834,7 @@ input, select, textarea {
 		-webkit-appearance: none;
 		-ms-appearance: none;
 		appearance: none;
-		background: #f2f6f3;
+		background: var(--tint);
 		border-radius: 0.35em;
 		border: solid 2px transparent;
 		color: inherit;
@@ -1935,7 +1938,7 @@ input, select, textarea {
 
 			input[type="checkbox"] + label:before,
 			input[type="radio"] + label:before {
-				background: #f2f6f3;
+				background: var(--tint);
 				border-radius: 0.35em;
 				border: solid 2px transparent;
 				content: '';
@@ -1995,7 +1998,7 @@ input, select, textarea {
 
 	.box {
 		border-radius: 0.35em;
-		border: solid 2px #efefef;
+		border: solid 2px var(--rule);
 		margin-bottom: 2em;
 		padding: 1.5em;
 	}
@@ -2228,7 +2231,7 @@ input, select, textarea {
 		}
 
 			ul.alt li {
-				border-top: solid 2px #efefef;
+				border-top: solid 2px var(--rule);
 				padding: 0.5em 0;
 			}
 
@@ -2428,7 +2431,7 @@ input, select, textarea {
 	}
 
 		table tbody tr {
-			border: solid 1px #efefef;
+			border: solid 1px var(--rule);
 			border-left: 0;
 			border-right: 0;
 		}
@@ -2450,11 +2453,11 @@ input, select, textarea {
 		}
 
 		table thead {
-			border-bottom: solid 2px #efefef;
+			border-bottom: solid 2px var(--rule);
 		}
 
 		table tfoot {
-			border-top: solid 2px #efefef;
+			border-top: solid 2px var(--rule);
 		}
 
 		table.alt {
@@ -2462,7 +2465,7 @@ input, select, textarea {
 		}
 
 			table.alt tbody tr td {
-				border: solid 2px #efefef;
+				border: solid 2px var(--rule);
 				border-left-width: 0;
 				border-top-width: 0;
 			}
@@ -2499,7 +2502,7 @@ input, select, textarea {
 		transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out;
 		background-color: transparent;
 		border-radius: 0.35em;
-		border: solid 3px #efefef;
+		border: solid 3px var(--rule);
 		color: var(--text-strong) !important;
 		cursor: pointer;
 		display: inline-block;
@@ -2688,7 +2691,7 @@ input, select, textarea {
 		}
 
 		#header .image.avatar {
-			margin: 0 0 1em 0;
+			margin: 0 0 0.5em 0;
 			width: 6.25em;
 		}
 
@@ -2767,7 +2770,7 @@ input, select, textarea {
 /* Main */
 
 	#main {
-		background: #fff;
+		background: var(--paper);
 		margin-left: 35%;
 		max-width: 54em;
 		padding: 8em 4em 4em 4em;
@@ -2775,9 +2778,9 @@ input, select, textarea {
 	}
 
 		#main > section {
-			border-top: solid 2px #efefef;
-			margin: 4em 0 0 0;
-			padding: 4em 0 0 0;
+			border-top: solid 1px var(--rule);
+			margin: 1.75em 0 0 0;
+			padding: 1.75em 0 0 0;
 		}
 
 			#main > section:first-child {
@@ -3254,8 +3257,8 @@ input, select, textarea {
 			}
 
 				#main > section {
-					margin: 2.25em 0 0 0;
-					padding: 2.25em 0 0 0;
+					margin: 1.5em 0 0 0;
+					padding: 1.5em 0 0 0;
 				}
 
 		/* Poptrox */
@@ -3282,20 +3285,19 @@ input, select, textarea {
 		display: flex;
 		align-items: center;
 		gap: 2em;
-		background: #fff;
-		border-bottom: solid 1px #efefef;
+		background: var(--paper);
+		border-bottom: solid 1px var(--rule);
 		margin: -8em -4em 3em -4em;
 		padding: 0.85em 4em;
 	}
 
 	#site-nav a {
 		border: 0;
-		color: var(--text-muted);
-		font-size: 0.75em;
+		color: var(--text-strong);
+		font-size: 0.9em;
 		font-weight: 600;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.01em;
 		text-decoration: none;
-		text-transform: uppercase;
 		transition: color 0.2s ease;
 	}
 
@@ -3303,31 +3305,39 @@ input, select, textarea {
 		color: var(--accent);
 	}
 
-	#site-nav a:first-child {
+	/* the home icon: only the nav's own first link, not the first icon at the right; the
+	   page names sit a little closer to it than to each other */
+	#site-nav > a:first-child {
 		font-size: 1em;
-		margin-right: 0.5em;
+		margin-right: -0.6em;
 	}
 
+	/* The icons at the top right, laid out the way icon systems do it (Material's keyline
+	   shapes): every icon sits centred in a slot of the same width, slots are evenly spaced,
+	   so the icon centres share one rhythm; each icon is sized by its shape rather than to one
+	   height, so they look equally heavy: round shapes the largest (about 18-19px), the
+	   square a little smaller (about 16.5px), wide shapes about 20-22px wide and shorter. */
 	.nav-social {
-		display: flex;
 		align-items: center;
-		gap: 0.25em;
-		margin-left: auto;
+		display: flex;
+		gap: 0.6em;
 		line-height: 1;
+		margin-left: auto;
 	}
 
 	.nav-social a {
-		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		width: 1.75em;
-		height: 1.75em;
+		border: 0;
 		color: var(--text-muted);
+		display: inline-flex;
+		flex: none;
 		font-size: 1em;
+		height: 1.75em;
+		justify-content: center;
 		letter-spacing: 0;
 		text-transform: none;
-		border: 0;
 		transition: color 0.2s ease;
+		width: 1.5em;                /* the slot: 24px */
 	}
 
 	.nav-social a:hover {
@@ -3339,15 +3349,16 @@ input, select, textarea {
 		line-height: 1;
 	}
 
-	.nav-social a:nth-child(1) i { font-size: 1.0em; transform: translateX(0.6em); }   /* Bluesky */
-	.nav-social a:nth-child(2) i { font-size: 1.35em; }  /* GitHub */
-	.nav-social a:nth-child(3) i { font-size: 1.35em; }  /* LinkedIn */
-	.nav-social a:nth-child(4) i { font-size: 1.3em; }   /* Google Scholar */
-	.nav-social a:nth-child(5) i { font-size: 1.4em; }   /* Envelope */
+	.nav-social a[aria-label="GitHub"] i         { font-size: 1.36em; }   /* circle, ~18.5px */
+	.nav-social a[aria-label="Google Scholar"] i { font-size: 1.27em; }   /* round, ~18px */
+	.nav-social a[aria-label="Bluesky"] i        { font-size: 1.38em; }   /* wide, ~19.5px wide */
+	.nav-social a[aria-label="LinkedIn"] i       { font-size: 1.31em; }   /* square, ~16.5px */
+	.nav-social a[aria-label="Email"] i          { font-size: 1.39em; }   /* wide, ~20px wide */
 
-	.nav-iid svg {
+	.nav-iid svg {                    /* wide, ~24px: drawn thin with open space, so a touch larger */
 		display: block;
-		height: 1.3em;
+		flex: none;           /* wider than the slot: keep its size, stay centred on the slot */
+		height: 0.97em;
 		width: auto;
 	}
 
@@ -3360,16 +3371,39 @@ input, select, textarea {
 
 	/* Blog entry cards */
 
-	/* Header text alignment */
+	/* Header text alignment: avatar and text share one centre line, and that block sits at
+	   the right edge of the sidebar (on narrow screens the whole header is centred anyway) */
+
+	#header > .inner {
+		align-items: center;
+		align-self: flex-end;
+		display: flex;
+		flex-direction: column;
+		width: auto;
+	}
 
 	#header .inner p {
-		text-align: right;
+		margin-bottom: 0;
+		text-align: center;
 	}
 
 	@media screen and (max-width: 980px) {
-		#header .inner p {
-			text-align: center;
+		#header > .inner {
+			align-self: auto;
 		}
+	}
+
+	/* Pronoun tag under the name and tagline */
+
+	#header .pronouns {
+		border: 1px solid currentColor;
+		border-radius: 999px;
+		display: inline-block;
+		font-size: 0.68em;
+		line-height: 1.6;
+		margin-top: 0.6em;
+		opacity: 0.75;
+		padding: 0 0.75em;
 	}
 
 	.blog-entries {
@@ -3387,7 +3421,7 @@ input, select, textarea {
 		padding: 0.9em 1.25em;
 		border: 0;
 		border-left: 3px solid var(--accent);
-		background: #f9f9f9;
+		background: var(--tint);
 		border-radius: 0 4px 4px 0;
 		text-decoration: none;
 		transition: background 0.2s ease, border-left-color 0.2s ease;
@@ -3478,62 +3512,85 @@ input, select, textarea {
 
 	}
 
-	/* Link grid cards */
+	/* Links: one line per link, grouped, with the group name in a left column like the CV
+	   dates */
 
-	.link-grid {
+	.link-group {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 0.75em;
-		margin-bottom: 2.25em;
+		gap: 0 1.25em;
+		grid-template-columns: 7.5em 1fr;
+		margin-bottom: 1.4em;
 	}
 
-	a.link-card {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		text-align: center;
-		gap: 0.4em;
-		padding: 1.4em 1em 1.2em;
+		.link-group h3 {
+			font-size: 1em;
+			line-height: 2.1;
+			margin: 0;
+		}
+
+	ul.link-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+		ul.link-list li {
+			padding: 0;
+		}
+
+	a.link-row {
+		align-items: baseline;
 		border: 0;
-		background: #f9f9f9;
-		border-radius: 8px;
-		text-decoration: none;
-		transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+		border-radius: 6px;
+		display: grid;
+		gap: 0 0.75em;
+		grid-template-columns: 1.4em 10em 1fr;
+		line-height: 2.1;
+		margin: 0 -0.5em;
+		padding: 0 0.5em;
+		transition: background-color 0.15s ease;
 	}
 
-	a.link-card:hover {
-		transform: translateY(-3px);
-		box-shadow: 0 5px 16px rgba(0,0,0,0.08);
-		background: #f0faf7;
-	}
+		a.link-row:hover {
+			background: var(--tint);
+		}
 
-	.link-card-icon {
-		font-size: 1.6em;
-		line-height: 1.2;
+	.link-icon {
 		color: var(--accent);
+		text-align: center;
 	}
 
-	.link-card-title {
-		font-size: 0.85em;
-		font-weight: 700;
+		.link-icon svg {
+			display: inline-block !important;
+			vertical-align: -0.05em;
+		}
+
+	.link-name {
 		color: var(--ink);
-		letter-spacing: 0.02em;
-		transition: color 0.15s ease;
 	}
 
-	a.link-card:hover .link-card-title {
-		color: var(--accent);
-	}
-
-	.link-card-desc {
-		font-size: 0.72em;
+	.link-desc {
 		color: var(--text-muted);
-		line-height: 1.4;
+		font-size: 0.9em;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
+	/* phones: the group name goes above its links, the description under the name */
 	@media screen and (max-width: 736px) {
-		.link-grid {
-			grid-template-columns: repeat(2, 1fr);
+		.link-group {
+			grid-template-columns: 1fr;
+		}
+		a.link-row {
+			grid-template-columns: 1.4em 1fr;
+			line-height: 1.5;
+			padding-bottom: 0.35em;
+			padding-top: 0.35em;
+		}
+		.link-desc {
+			grid-column: 2;
+			white-space: normal;
 		}
 	}
 
@@ -3547,7 +3604,7 @@ input, select, textarea {
 		.nav-social {
 			margin-left: 0;
 			width: 100%;
-			border-top: solid 1px #f5f5f5;
+			border-top: solid 1px var(--rule);
 			padding-top: 0.5em;
 			gap: 0.5em;
 			justify-content: center;
@@ -3563,5 +3620,273 @@ input, select, textarea {
 		.blog-card-cover {
 			width: 100%;
 			height: 130px;
+		}
+	}
+
+/* Content card: the page body lies on the background like a sheet of paper, with a small
+   radius, a hairline edge and only the faintest shadow */
+
+	#main {
+		border: 1px solid rgba(29, 58, 64, 0.08);
+		border-radius: 10px;
+		box-shadow: 0 1px 2px rgba(29, 58, 64, 0.05);
+		margin-bottom: 2.5em;
+		margin-top: 2.5em;
+		max-width: 54em;
+		width: calc(100% - 35% - 2.5em);
+	}
+
+	/* the sticky top bar follows the card's rounded top */
+	#site-nav {
+		border-radius: 10px 10px 0 0;
+	}
+
+	@media screen and (max-width: 1280px) {
+		#main {
+			width: calc(100% - 30% - 2em);
+			margin-bottom: 2em;
+			margin-top: 2em;
+		}
+	}
+
+	/* stacked layout: the card spans the width, with a small inset from the screen edges */
+	@media screen and (max-width: 980px) {
+		#main {
+			margin: 0 auto 2em auto;
+			width: calc(100% - 2em);
+		}
+	}
+
+	@media screen and (max-width: 480px) {
+		#main {
+			width: calc(100% - 1em);
+		}
+	}
+
+/* Publications, laid out like the ACL Anthology: a fixed column of tags first (venue,
+   then link icons), then the title with the authors underneath */
+
+	ul:has(> li.pub) {
+		list-style: none;
+		margin-bottom: 1.6em;
+		padding-left: 0;
+	}
+
+	li.pub {
+		align-items: start;
+		display: grid;
+		gap: 0 1em;
+		grid-template-columns: auto 1fr;
+		line-height: 1.55;
+		margin-bottom: 0.9em;
+		padding-left: 0;
+	}
+
+	.pub-tags {
+		align-items: flex-start;
+		display: flex;
+		gap: 0.3em;
+		padding-top: 0.15em;
+		/* room for the venue and two link boxes, so every title starts at the same line */
+		width: 12.2em;
+		font-size: 0.78em;
+	}
+
+	/* the link icons form their own block, two wide: a third and fourth link continue on
+	   a second row right under the first icon, never under the venue tag */
+	.pub-links {
+		display: flex;
+		flex: none;
+		flex-wrap: wrap;
+		gap: 0.3em;
+		width: calc(2 * 1.9em + 0.3em);
+	}
+
+	/* venue, award and link: one box, one text size, one height */
+	.venue,
+	.award,
+	a.pub-link {
+		border-radius: 4px;
+		line-height: 1.9;
+	}
+
+	.venue {
+		background: var(--tint);
+		color: var(--text-strong);
+		overflow: hidden;
+		padding: 0 0.55em;
+		text-align: center;
+		text-decoration: none;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		/* fits the longest abbreviation, "EMNLP Findings" */
+		width: 8.2em;
+		flex: none;
+	}
+
+	a.pub-link {
+		background: rgba(58, 117, 144, 0.08);
+		border: 0;
+		flex: none;
+		text-align: center;
+		transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+		width: 1.9em;
+	}
+
+		a.pub-link:hover {
+			background: var(--accent);
+			color: #fff !important;
+		}
+
+	.pub-title {
+		color: var(--ink);
+		display: block;
+	}
+
+	.pub-authors {
+		display: block;
+		font-size: 0.9em;
+	}
+
+		.pub-authors b {
+			color: var(--text-strong);
+			font-weight: 600;
+		}
+
+	.award {
+		background: #f6f0d0;   /* the palette's warm cream */
+		color: #6f5c22;
+		font-size: 0.78em;     /* the same size as the tags */
+		vertical-align: 0.1em;
+		margin-left: 0.4em;
+		padding: 0 0.55em;
+		white-space: nowrap;
+	}
+
+		.award i {
+			margin-right: 0.4em;
+		}
+
+	/* on narrow screens the tags go above the title */
+	@media screen and (max-width: 736px) {
+		li.pub {
+			grid-template-columns: 1fr;
+			margin-bottom: 1.1em;
+		}
+		.pub-tags {
+			margin-bottom: 0.2em;
+			width: auto;
+		}
+	}
+
+/* CV: dates in a fixed column, so every entry starts at the same line */
+
+	ul.cv-list {
+		list-style: none;
+		padding-left: 0;
+	}
+
+		ul.cv-list li {
+			display: grid;
+			gap: 0 1.25em;
+			grid-template-columns: 7.5em 1fr;
+			margin-bottom: 0.6em;
+			padding-left: 0;
+		}
+
+		ul.cv-list .cv-date {
+			color: var(--text-strong);
+			font-variant-numeric: tabular-nums;
+			white-space: nowrap;
+		}
+
+		ul.cv-list .cv-detail {
+			color: var(--text-faint);
+			display: block;
+		}
+
+	/* on phones the date goes above its entry */
+	@media screen and (max-width: 480px) {
+		ul.cv-list li {
+			grid-template-columns: 1fr;
+			margin-bottom: 1em;
+		}
+		ul.cv-list .cv-date {
+			font-size: 0.85em;
+		}
+	}
+
+/* Vertical rhythm: the card ends right after its content, and year lists sit a little closer */
+
+	/* no section ends with its own bottom margin: the space above a divider (and at the
+	   end of the card) is set by the section spacing alone */
+	#main > section > :last-child,
+	#main > section > ul:last-child > li:last-child {
+		margin-bottom: 0;
+	}
+
+	#site-nav {
+		margin-bottom: 2.5em;
+	}
+
+
+	/* a nested list does not leave a gap before the next item of its parent list */
+	li > ul {
+		margin-bottom: 0.4em;
+	}
+
+	/* the equal-contribution note sits right under its heading, as a caption */
+	h2:has(+ .pub-note) {
+		margin-bottom: 0.35em;
+	}
+
+	.pub-note {
+		color: var(--text-muted);
+		font-size: 0.8em;
+		margin-bottom: 1.1em;
+	}
+
+	/* year headings sit close to their list */
+	h3:has(+ ul > li.pub) {
+		margin-bottom: 0.6em;
+	}
+
+	/* the year after a highlighted title: the full list has year headings, the highlights do not */
+	.pub-year {
+		color: var(--text-muted);
+		margin-left: 0.45em;
+		white-space: nowrap;
+	}
+
+	/* Frosted glass: the card and the top bar let the moving background through, blurred.
+	   The card's frost sits on a layer behind its content rather than on the card itself:
+	   a blurring element hides the page behind it from blurring elements inside it, so the
+	   top bar would only see the card's flat colour. The bar sits on the card's frost, so it
+	   adds only a little white of its own; its blur keeps text scrolling under it out of
+	   the way. Browsers without backdrop-filter keep
+	   the solid paper colour. */
+	@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		#main {
+			background: transparent;
+			position: relative;
+			z-index: 0;
+		}
+
+		#main::before {
+			-webkit-backdrop-filter: blur(18px) saturate(1.1);
+			backdrop-filter: blur(18px) saturate(1.1);
+			background: rgba(253, 253, 250, 0.78);
+			border-radius: inherit;
+			content: "";
+			inset: 0;
+			pointer-events: none;
+			position: absolute;
+			z-index: -1;
+		}
+
+		#site-nav {
+			-webkit-backdrop-filter: blur(14px) saturate(1.1);
+			backdrop-filter: blur(14px) saturate(1.1);
+			background: rgba(253, 253, 250, 0.3);   /* on top of the card's own frost */
 		}
 	}

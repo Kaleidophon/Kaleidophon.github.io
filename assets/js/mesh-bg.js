@@ -626,15 +626,19 @@
     // The animation runs on its own clock that only advances while frames are being
     // drawn (at most 1/30 s per frame). A hidden or throttled page therefore pauses
     // instead of piling up rain and jumping ahead when you come back.
+    // With "reduce motion" set in the system, the background holds still: the clock stops
+    // (no drift) and no rain falls. Ripples the visitor makes themselves still play.
+    var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var tsPrev = null, clock = 0, nextDrop = 1.0;
     function frame(ts) {
         var dt = tsPrev === null ? 0 : Math.min(Math.max(ts - tsPrev, 0) / 1000.0, 1 / 30);
         tsPrev = ts;
-        clock += dt;
+        var calm = !!(still && still.matches);
+        if (!calm) clock += dt;
         var t = clock;
 
         // rain: a drop lands every couple of seconds, mostly where the background shows
-        if (t >= nextDrop) {
+        if (!calm && t >= nextDrop) {
             var spot = rainSpot();
             drop(spot[0], spot[1], 4 + Math.random() * 5);
             nextDrop = t + 0.8 + Math.random() * 2.8;
